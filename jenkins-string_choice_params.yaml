@@ -1,0 +1,88 @@
+
+pipeline {
+    agent {
+        label "${params.ENVIRONMENT}"
+    }
+
+    environment {
+        APP_NAME = 'muni'
+    }
+
+    parameters {
+        choice(
+            name: 'ENVIRONMENT',
+            choices: ['DEV', 'QA', 'UAT', 'PROD'],
+            description: 'Select the deployment environment'
+        )
+
+        string(
+            name: 'APP_VERSION',
+            defaultValue: '1.0',
+            description: 'Enter the application version'
+        )
+    }
+
+    stages {
+
+        stage('build') {
+            steps {
+                echo "Building application in ${params.ENVIRONMENT}"
+                sh 'mvn clean compile'
+            }
+        }
+
+        stage('test') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+
+        stage('package') {
+            steps {
+                sh 'mvn package'
+            }
+        }
+
+        stage('image') {
+            environment {
+                action = 'build'
+            }
+            steps {
+                sh 'docker ${action} -t ${APP_NAME}:${APP_VERSION} .'
+            }
+        }
+
+        stage('deploy') {
+            steps {
+                echo "Version of the application to be deployed: ${params.APP_VERSION}"
+                echo "Deploying the application in ${params.ENVIRONMENT}"
+
+                sh '''
+                    echo "Target environment is $ENVIRONMENT"
+                '''
+            }
+        }
+    }
+
+    post {
+        always {
+            echo "Pipeline Completed"
+        }
+
+        success {
+            emailext(
+                to: 'test@gmail.com',
+                subject: 'Pipeline successful',
+                body: 'Pipeline is completed successfully'
+            )
+        }
+
+        failure {
+            emailext(
+                to: 'test@gmail.com',
+                subject: 'Pipeline Failed',
+                body: 'Pipeline Failed please check it ASAP'
+            )
+        }
+    }
+}
