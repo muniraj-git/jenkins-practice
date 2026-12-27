@@ -2,7 +2,6 @@ pipeline {
     agent any
 
     stages {
-
         stage('build') {
             steps {
                 sh 'mvn clean compile'
@@ -23,30 +22,30 @@ pipeline {
 
         stage('image') {
             steps {
-                sh 'docker build -t muni:1 .'
+                sh 'docker build -t ${APP_NAME}:${VERSION} .'
             }
         }
     }
 
-	post {
+    post {
+        always {
+            echo "Pipeline Completed"
+        }
 
-	  always {
-		echo "Pipeline Completed"
-		}
-	  success {
-		emailext(
-		   to: 'test@gmail.com',
-		   subject: 'Pipeline successful',
-		   body: 'Pipeline is completed successfully'
-			)
-		}
-	  failure{
-   		 emailext(
-     			 to: 'test@gmail.com',
-      			 subject: 'Pipeline Failed',
-     			 body: 'Pipeline Failed please check it ASAP'   
-	 		  )
-		}	
+        success {
+            emailext(
+                to: 'test@gmail.com',
+                subject: 'Pipeline successful',
+                body: 'Pipeline is completed successfully'
+            )
+        }
 
-}
+        failure {
+            emailext(
+                to: 'test@gmail.com',
+                subject: 'Pipeline Failed',
+                body: 'Pipeline Failed please check it ASAP'
+            )
+        }
+    }
 }

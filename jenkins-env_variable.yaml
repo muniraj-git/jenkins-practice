@@ -1,0 +1,56 @@
+pipeline {
+    agent any
+
+    environment {
+        APP_NAME = 'muni'
+        VERSION = '1.0'
+    }
+
+    stages {
+        stage('build') {
+            steps {
+                sh 'mvn clean compile'
+            }
+        }
+
+        stage('test') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+
+        stage('package') {
+            steps {
+                sh 'mvn package'
+            }
+        }
+
+        stage('image') {
+            steps {
+                sh 'docker build -t ${APP_NAME}:${VERSION} .'
+            }
+        }
+    }
+
+    post {
+        always {
+            echo "Pipeline Completed"
+        }
+
+        success {
+            emailext(
+                to: 'test@gmail.com',
+                subject: 'Pipeline successful',
+                body: 'Pipeline is completed successfully'
+            )
+        }
+
+        failure {
+            emailext(
+                to: 'test@gmail.com',
+                subject: 'Pipeline Failed',
+                body: 'Pipeline Failed please check it ASAP'
+            )
+        }
+    }
+}
