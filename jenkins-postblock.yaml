@@ -1,0 +1,52 @@
+pipeline {
+    agent any
+
+    stages {
+
+        stage('build') {
+            steps {
+                sh 'mvn clean compile'
+            }
+        }
+
+        stage('test') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+
+        stage('package') {
+            steps {
+                sh 'mvn package'
+            }
+        }
+
+        stage('image') {
+            steps {
+                sh 'docker build -t muni:1 .'
+            }
+        }
+    }
+
+	post {
+
+	  always {
+		echo "Pipeline Completed"
+		}
+	  success {
+		emailext(
+		   to: 'test@gmail.com',
+		   subject: 'Pipeline successful',
+		   body: 'Pipeline is completed successfully'
+			)
+		}
+	  failure{
+   		 emailext(
+     			 to: 'test@gmail.com',
+      			 subject: 'Pipeline Failed',
+     			 body: 'Pipeline Failed please check it ASAP'   
+	 		  )
+		}	
+
+}
+}
